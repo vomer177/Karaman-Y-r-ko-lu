@@ -61,6 +61,19 @@
     let kayitliKullanicilar = [];
 
     // Ürün & Galeri elemanları
+    const kategoriFormu = document.getElementById('kategoriFormu');
+    const kategoriFormBaslik = document.getElementById('kategoriFormBaslik');
+    const kategoriIdEl = document.getElementById('kategoriId');
+    const kategoriAdEl = document.getElementById('kategoriAd');
+    const kategoriAciklamaEl = document.getElementById('kategoriAciklama');
+    const kategoriKaydetBtn = document.getElementById('kategoriKaydetBtn');
+    const kategoriIptalBtn = document.getElementById('kategoriIptalBtn');
+    const kategoriFormSonuc = document.getElementById('kategoriFormSonuc');
+    const adminKategoriListesi = document.getElementById('adminKategoriListesi');
+    const yeniKartKategoriEl = document.getElementById('yeniKartKategori');
+
+    let mevcutKategoriler = [];
+
     const galeriKartSec = document.getElementById('galeriKartSec');
     const mevcutResimFormu = document.getElementById('mevcutResimFormu');
     const mevcutResimDosyalari = document.getElementById('mevcutResimDosyalari');
@@ -414,6 +427,135 @@
         } catch (hata) {
             teklifListesiEl.innerHTML = '<p class="konum-yukleniyor">Teklifler yüklenemedi.</p>';
         }
+    }
+
+    // ==================== ÜRÜN KATEGORİLERİ YÖNETİMİ ====================
+
+    function kategoriFormuSifirla() {
+        if (!kategoriFormu) return;
+        kategoriIdEl.value = '';
+        kategoriFormu.reset();
+        kategoriFormBaslik.textContent = 'Yeni Ürün Kategorisi Ekle';
+        kategoriKaydetBtn.textContent = 'Kategoriyi Ekle';
+        kategoriIptalBtn.classList.add('gizli');
+        kategoriFormSonuc.textContent = '';
+    }
+
+    if (kategoriIptalBtn) {
+        kategoriIptalBtn.addEventListener('click', kategoriFormuSifirla);
+    }
+
+    async function kategorileriYukle() {
+        if (!adminKategoriListesi) return;
+        try {
+            const cevap = await fetch('/api/kategoriler');
+            mevcutKategoriler = await cevap.json();
+
+            if (yeniKartKategoriEl) {
+                const oncekiSecim = yeniKartKategoriEl.value;
+                if (Array.isArray(mevcutKategoriler) && mevcutKategoriler.length > 0) {
+                    yeniKartKategoriEl.innerHTML = mevcutKategoriler.map(k =>
+                        `<option value="${htmlTemizle(k.ad)}">${htmlTemizle(k.ad)}</option>`
+                    ).join('');
+                    if (oncekiSecim && mevcutKategoriler.some(k => k.ad === oncekiSecim)) {
+                        yeniKartKategoriEl.value = oncekiSecim;
+                    }
+                } else {
+                    yeniKartKategoriEl.innerHTML = '<option value="">Önce kategori ekleyiniz</option>';
+                }
+            }
+
+            if (!Array.isArray(mevcutKategoriler) || mevcutKategoriler.length === 0) {
+                adminKategoriListesi.innerHTML = '<p class="konum-yukleniyor">Henüz kayıtlı kategori yok.</p>';
+                return;
+            }
+
+            adminKategoriListesi.innerHTML = mevcutKategoriler.map((k, idx) => {
+                const no = String(idx + 1).padStart(2, '0');
+                return `
+                    <div class="admin-kayit-satir">
+                        <div class="admin-kayit-bilgi">
+                            <div class="konum-kart-ust">
+                                <h4><span class="urun-no">${no}</span> ${htmlTemizle(k.ad)}</h4>
+                            </div>
+                            ${k.aciklama ? `<p>${htmlTemizle(k.aciklama)}</p>` : ''}
+                        </div>
+                        <div class="admin-kayit-aksiyon">
+                            <button type="button" class="btn-kucuk-turuncu kat-duzenle-btn" data-id="${k.id}">Düzenle</button>
+                            <button type="button" class="btn-kucuk-sil kat-sil-btn" data-id="${k.id}">Sil</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            adminKategoriListesi.querySelectorAll('.kat-duzenle-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = mevcutKategoriler.find(x => x.id === Number(btn.dataset.id));
+                    if (!k) return;
+                    kategoriIdEl.value = k.id;
+                    kategoriAdEl.value = k.ad;
+                    kategoriAciklamaEl.value = k.aciklama || '';
+                    kategoriFormBaslik.textContent = 'Kategoriyi Düzenle';
+                    kategoriKaydetBtn.textContent = 'Değişiklikleri Kaydet';
+                    kategoriIptalBtn.classList.remove('gizli');
+                    kategoriFormSonuc.textContent = '';
+                    kategoriAdEl.focus();
+                });
+            });
+
+            adminKategoriListesi.querySelectorAll('.kat-sil-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    if (!confirm('Bu kategoriyi silmek istediğinize emin misiniz?')) return;
+                    const id = Number(btn.dataset.id);
+                    const cevap = await fetch(`/api/admin/kategoriler/${id}`, { method: 'DELETE' });
+                    const veri = await cevap.json();
+                    if (cevap.ok) {
+                        if (Number(kategoriIdEl.value) === id) kategoriFormuSifirla();
+                        await kategorileriYukle();
+                    } else {
+                        alert(veri.hata || 'Kategori silinemedi.');
+                    }
+                });
+            });
+        } catch (hata) {
+            adminKategoriListesi.innerHTML = '<p class="konum-yukleniyor">Kategoriler yüklenemedi.</p>';
+        }
+    }
+
+    if (kategoriFormu) {
+        kategoriFormu.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            kategoriFormSonuc.textContent = '';
+
+            const ad = kategoriAdEl.value.trim();
+            const aciklama = kategoriAciklamaEl.value.trim();
+            if (ad.length < 2) {
+                sonucYaz(kategoriFormSonuc, 'Kategori adı en az 2 karakter olmalıdır.', false);
+                return;
+            }
+
+            const id = kategoriIdEl.value;
+            const url = id ? `/api/admin/kategoriler/${id}` : '/api/admin/kategoriler';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const cevap = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ad, aciklama })
+                });
+                const veri = await cevap.json();
+                if (cevap.ok) {
+                    kategoriFormuSifirla();
+                    sonucYaz(kategoriFormSonuc, veri.mesaj, true);
+                    await Promise.all([kategorileriYukle(), galeriyiYukle()]);
+                } else {
+                    sonucYaz(kategoriFormSonuc, veri.hata || 'Kategori kaydedilemedi.', false);
+                }
+            } catch (hata) {
+                sonucYaz(kategoriFormSonuc, 'Sunucuya ulaşılamadı.', false);
+            }
+        });
     }
 
     // ==================== ÜRÜN & GALERİ RESİM YÖNETİMİ ====================
@@ -870,6 +1012,7 @@
                 setTimeout(() => adminHarita.invalidateSize(), 100);
             }
             if (hedef === 'galeri') {
+                kategorileriYukle();
                 galeriyiYukle();
             }
             if (hedef === 'teklifler') {
@@ -928,7 +1071,7 @@
             if (adminHarita) adminHarita.invalidateSize();
         }, 120);
 
-        await Promise.all([ozetiYukle(), konumlariYukle(), galeriyiYukle(), teklifleriYukle(), kullanicilariYukle(), siteAyarlariniYukle()]);
+        await Promise.all([ozetiYukle(), konumlariYukle(), kategorileriYukle(), galeriyiYukle(), teklifleriYukle(), kullanicilariYukle(), siteAyarlariniYukle()]);
     }
 
     girisFormu.addEventListener('submit', async function (e) {

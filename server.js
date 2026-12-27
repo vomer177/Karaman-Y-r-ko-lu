@@ -211,6 +211,29 @@ app.get('/api/galeri', (req, res) => {
     }
 });
 
+function slugOlustur(metin) {
+    const tr = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'İ': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'Ç': 'c', 'Ğ': 'g', 'Ö': 'o', 'Ş': 's', 'Ü': 'u' };
+    return (metin || '')
+        .replace(/[çğıİöşüÇĞÖŞÜ]/g, c => tr[c] || c)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'kategori';
+}
+
+app.get('/api/kategoriler', (req, res) => {
+    try {
+        const kategoriler = db.prepare(`
+            SELECT id, ad, aciklama, hedef_kod AS hedefKod, sira
+            FROM kategoriler
+            ORDER BY sira ASC, id ASC
+        `).all();
+        res.json(kategoriler);
+    } catch (hata) {
+        console.error('Kategori listeleme hatası:', hata.message);
+        res.status(500).json({ hata: 'Kategoriler yüklenemedi.' });
+    }
+});
+
 function sosyalUrlDuzelt(deger, platform) {
     const temiz = (deger || '').trim();
     if (!temiz) return '';
@@ -538,6 +561,94 @@ app.delete('/api/admin/konumlar/:id', adminKontrol, (req, res) => {
     } catch (hata) {
         console.error('Konum silme hatası:', hata.message);
         res.status(500).json({ hata: 'Konum silinemedi.' });
+    }
+});
+
+// --- ÜRÜN KATEGORİ YÖNETİMİ ---
+
+app.post('/api/admin/kategoriler', adminKontrol, (req, res) => {
+    const { ad, aciklama } = req.body || {};
+    const temizAd = (ad || '').trim();
+    if (temizAd.length < 2) {
+        return res.status(400).json({ hata: 'Kategori adı en az 2 karakter olmalıdır.' });
+    }
+
+    try {
+        const mevcut = db.prepare('SELECT id FROM kategoriler WHERE LOWER(ad) = LOWER(?)').get(temizAd);
+        if (mevcut) {
+            return res.status(409).json({ hata: 'Bu isimde bir kategori zaten mevcut.' });
+        }
+
+        const maxSira = db.prepare('SELECT COALESCE(MAX(sira), 0) AS sira FROM kategoriler').get().sira;
+        const hedefKod = slugOlustur(temizAd);
+        const kayit = db.prepare(
+            'INSERT INTO kategoriler (ad, aciklama, hedef_kod, sira) VALUES (?, ?, ?, ?)'
+        ).run(temizAd, (aciklama || '').trim() || null, hedefKod, maxSira + 1);
+
+        res.status(201).json({
+            mesaj: 'Yeni kategori başarıyla eklendi.',
+            id: Number(kayit.lastInsertRowid)
+        });
+    } catch (hata) {
+        console.error('Kategori ekleme hatası:', hata.message);
+        res.status(500).json({ hata: 'Kategori eklenemedi.' });
+    }
+});
+
+app.put('/api/admin/kategoriler/:id', adminKontrol, (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ hata: 'Geçersiz kategori ID.' });
+    }
+
+    const mevcut = db.prepare('SELECT * FROM kategoriler WHERE id = ?').get(id);
+    if (!mevcut) {
+        return res.status(404).json({ hata: 'Kategori bulunamadı.' });
+    }
+
+    const { ad, aciklama } = req.body || {};
+    const temizAd = (ad || '').trim();
+    if (temizAd.length < 2) {
+        return res.status(400).json({ hata: 'Kategori adı en az 2 karakter olmalıdır.' });
+    }
+
+    try {
+        const cakisan = db.prepare('SELECT id FROM kategoriler WHERE LOWER(ad) = LOWER(?) AND id != ?').get(temizAd, id);
+        if (cakisan) {
+            return res.status(409).json({ hata: 'Bu isimde başka bir kategori zaten mevcut.' });
+        }
+
+        db.prepare('UPDATE kategoriler SET ad = ?, aciklama = ? WHERE id = ?')
+            .run(temizAd, (aciklama || '').trim() || null, id);
+
+        // Eski kategori adını taşıyan galeri kartlarını da yeni ada güncelle
+        if (mevcut.ad !== temizAd) {
+            db.prepare('UPDATE galeri_kartlari SET kategori = ? WHERE kategori = ?')
+                .run(temizAd, mevcut.ad);
+        }
+
+        res.json({ mesaj: 'Kategori güncellendi.' });
+    } catch (hata) {
+        console.error('Kategori güncelleme hatası:', hata.message);
+        res.status(500).json({ hata: 'Kategori güncellenemedi.' });
+    }
+});
+
+app.delete('/api/admin/kategoriler/:id', adminKontrol, (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({ hata: 'Geçersiz kategori ID.' });
+    }
+
+    try {
+        const sonuc = db.prepare('DELETE FROM kategoriler WHERE id = ?').run(id);
+        if (sonuc.changes === 0) {
+            return res.status(404).json({ hata: 'Kategori bulunamadı.' });
+        }
+        res.json({ mesaj: 'Kategori silindi.' });
+    } catch (hata) {
+        console.error('Kategori silme hatası:', hata.message);
+        res.status(500).json({ hata: 'Kategori silinemedi.' });
     }
 });
 

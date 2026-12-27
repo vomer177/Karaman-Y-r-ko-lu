@@ -94,6 +94,15 @@ db.exec(`
         anahtar TEXT PRIMARY KEY,
         deger   TEXT NOT NULL DEFAULT ''
     );
+
+    CREATE TABLE IF NOT EXISTS kategoriler (
+        id        INTEGER PRIMARY KEY AUTOINCREMENT,
+        ad        TEXT NOT NULL UNIQUE,
+        aciklama  TEXT,
+        hedef_kod TEXT,
+        sira      INTEGER DEFAULT 0,
+        tarih     DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
 `);
 
 // Eski veritabanında email sütunu yoksa ekle
@@ -149,6 +158,24 @@ if (!galeriSayisi || galeriSayisi.sayi === 0) {
         resimEkle.run(Number(sonuc.lastInsertRowid), item.resim);
     }
     console.log('Varsayılan galeri kartları eklendi.');
+}
+
+// Varsayılan ürün kategorileri yoksa mevcut 6 kategoriyi ekle
+const kategoriSayisi = db.prepare('SELECT COUNT(*) AS sayi FROM kategoriler').get();
+if (!kategoriSayisi || kategoriSayisi.sayi === 0) {
+    const varsayilanKategoriler = [
+        { ad: 'Çelik Çatılar', aciklama: 'Depo, bina ve iş yerleri için dayanıklı çelik konstrüksiyon çatı sistemleri.', hedef_kod: 'cati', sira: 1 },
+        { ad: 'Asma Katlar', aciklama: 'Yüksek taşıma kapasiteli, alan kazandıran çelik ara kat çözümleri.', hedef_kod: 'asma-kat', sira: 2 },
+        { ad: 'Merdiven & Korkuluk', aciklama: 'Yangın merdiveni, iç/dış mekan demir merdiven ve balkon korkulukları.', hedef_kod: 'merdiven', sira: 3 },
+        { ad: 'Demir Kapılar', aciklama: 'Bahçe kapısı, garaj kapısı ve güvenlikli çelik doğrama giriş kapıları.', hedef_kod: 'demir-pano', sira: 4 },
+        { ad: 'Çelik Pencereler', aciklama: 'Atölye, depo ve özel tasarımlar için sağlam pencere korkuluk ve doğramaları.', hedef_kod: 'masa-sandalye', sira: 5 },
+        { ad: 'Özel Ölçü Mobilyalar', aciklama: 'Endüstriyel masa, sandalye, raf sistemleri ve dış mekan demir panolar.', hedef_kod: 'merdiven-2', sira: 6 }
+    ];
+    const katEkle = db.prepare('INSERT INTO kategoriler (ad, aciklama, hedef_kod, sira) VALUES (?, ?, ?, ?)');
+    for (const k of varsayilanKategoriler) {
+        katEkle.run(k.ad, k.aciklama, k.hedef_kod, k.sira);
+    }
+    console.log('Varsayılan ürün kategorileri eklendi.');
 }
 
 // Varsayılan sosyal medya linkleri yoksa ekle (Admin panelinden değiştirilebilir)

@@ -4,10 +4,32 @@ const form = document.getElementById('teklifFormu');
 const sonuc = document.getElementById('formSonuc');
 
 // Ürünler sayfasından gelindiyse hizmeti otomatik seç (iletisim.html?hizmet=...)
+const hizmetSelect = document.getElementById('hizmet');
 const secilenHizmet = new URLSearchParams(window.location.search).get('hizmet');
-if (secilenHizmet) {
-    document.getElementById('hizmet').value = secilenHizmet;
-}
+
+// Hizmet listesini veritabanındaki kategorilerden dinamik yükle
+(async function () {
+    try {
+        const cevap = await fetch('/api/kategoriler');
+        if (cevap.ok) {
+            const kategoriler = await cevap.json();
+            if (Array.isArray(kategoriler) && kategoriler.length > 0) {
+                hizmetSelect.innerHTML = '<option value="">Seçiniz</option>';
+                kategoriler.forEach(k => {
+                    const opt = document.createElement('option');
+                    opt.value = k.ad;
+                    opt.textContent = k.ad;
+                    hizmetSelect.appendChild(opt);
+                });
+            }
+        }
+    } catch (hata) {
+        // Varsayılan liste kalır
+    }
+    if (secilenHizmet) {
+        hizmetSelect.value = secilenHizmet;
+    }
+})();
 
 function hataGoster(alanId, mesaj) {
     document.getElementById(alanId + 'Hata').textContent = mesaj;

@@ -194,6 +194,39 @@
 
             <!-- SEKME 2: ÜRÜN & GALERİ RESİMLERİ -->
             <div class="admin-sekme-icerik gizli" id="sekme-galeri">
+                <!-- ÜRÜN KATEGORİLERİ YÖNETİMİ -->
+                <div class="admin-konum-grid">
+                    <div class="admin-kart">
+                        <h3 id="kategoriFormBaslik">Yeni Ürün Kategorisi Ekle</h3>
+                        <p class="admin-kart-aciklama">Eklediğiniz kategoriler Ürünler sayfasında kart olarak, yeni çalışma eklerken ve İletişim teklif formunda otomatik görünür.</p>
+
+                        <form id="kategoriFormu" novalidate>
+                            <input type="hidden" id="kategoriId">
+                            <div class="form-satir">
+                                <label for="kategoriAd">Kategori Adı *</label>
+                                <input type="text" id="kategoriAd" placeholder="Örn: Ferforje Korkuluklar">
+                            </div>
+                            <div class="form-satir">
+                                <label for="kategoriAciklama">Kısa Açıklama</label>
+                                <textarea id="kategoriAciklama" rows="2" placeholder="Ürünler sayfasındaki kategori kartında görünecek açıklama"></textarea>
+                            </div>
+                            <div class="admin-form-butonlar">
+                                <button type="submit" id="kategoriKaydetBtn" class="btn-yesil form-buton">Kategoriyi Ekle</button>
+                                <button type="button" id="kategoriIptalBtn" class="btn-cerceve gizli">İptal</button>
+                            </div>
+                            <p id="kategoriFormSonuc" class="form-sonuc"></p>
+                        </form>
+                    </div>
+
+                    <div class="admin-kart">
+                        <h3>Kayıtlı Ürün Kategorileri</h3>
+                        <p class="admin-kart-aciklama">Mevcut kategorileri düzenleyebilir veya silebilirsiniz.</p>
+                        <div id="adminKategoriListesi" class="admin-kayit-listesi kategori-kayit-liste">
+                            <p class="konum-yukleniyor">Yükleniyor...</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="admin-konum-grid">
                     <!-- SOL: MEVCUT ÜRÜN KARTINA RESİM EKLE -->
                     <div class="admin-kart">
@@ -227,14 +260,7 @@
                             </div>
                             <div class="form-satir">
                                 <label for="yeniKartKategori">Kategori</label>
-                                <select id="yeniKartKategori">
-                                    <option value="Çelik Çatılar">Çelik Çatılar</option>
-                                    <option value="Asma Katlar">Asma Katlar</option>
-                                    <option value="Merdiven & Korkuluk">Merdiven &amp; Korkuluk</option>
-                                    <option value="Demir Kapılar">Demir Kapılar</option>
-                                    <option value="Çelik Pencereler">Çelik Pencereler</option>
-                                    <option value="Özel Ölçü Mobilyalar">Özel Ölçü Mobilyalar</option>
-                                </select>
+                                <select id="yeniKartKategori"></select>
                             </div>
                             <div class="form-satir">
                                 <label for="yeniKartAciklama">Kısa Açıklama</label>
