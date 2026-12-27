@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: karaman-yorukoglu
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.15.0
+    # İleride ücretli kalıcı plana geçildiğinde aşağıdaki disk bölümünü açıp
+    # DATA_DIR=/var/data ortam değişkenini ekleyerek verileri kalıcı yapabilirsiniz:
+    # disk:
+    #   name: karaman-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

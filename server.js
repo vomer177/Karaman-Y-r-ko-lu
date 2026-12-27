@@ -8,11 +8,16 @@ const { db, sifreHashle, sifreDogrula } = require('./database/db');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const CEREZ_ADI = 'ky_oturum';
-const YUKLEME_KLASORU = path.join(__dirname, 'public', 'galeri', 'yuklenen');
+// İleride kalıcı disk (DATA_DIR) bağlandığında yüklenen fotoğraflar da orada saklanır
+const YUKLEME_KLASORU = process.env.DATA_DIR
+    ? path.join(path.resolve(process.env.DATA_DIR), 'yuklenen')
+    : path.join(__dirname, 'public', 'galeri', 'yuklenen');
 
 fs.mkdirSync(YUKLEME_KLASORU, { recursive: true });
 
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '50mb' }));
+app.use('/galeri/yuklenen', express.static(YUKLEME_KLASORU));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // İstek içindeki çerezleri oku
@@ -842,11 +847,16 @@ app.put('/api/admin/sifre', adminKontrol, (req, res) => {
     }
 });
 
+// Sağlık kontrolü (hosting platformları için)
+app.get('/health', (req, res) => {
+    res.json({ durum: 'ok' });
+});
+
 // Bulunamayan sayfalar için 404
 app.use((req, res) => {
     res.status(404).send('<h1>404 - Sayfa bulunamadı</h1><a href="/">Anasayfaya dön</a>');
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Sunucu çalışıyor: http://localhost:${PORT}`);
 });

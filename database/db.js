@@ -2,9 +2,13 @@
 // Node.js'in kendi içindeki SQLite ve crypto modülleri kullanılır (ek paket gerekmez)
 const { DatabaseSync } = require('node:sqlite');
 const crypto = require('node:crypto');
+const fs = require('node:fs');
 const path = require('path');
 
-const dbYolu = path.join(__dirname, 'karaman.db');
+// İleride kalıcı disk (Render Disk / Railway Volume) bağlandığında DATA_DIR kullanılır
+const veriKlasoru = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : __dirname;
+fs.mkdirSync(veriKlasoru, { recursive: true });
+const dbYolu = path.join(veriKlasoru, 'karaman.db');
 const db = new DatabaseSync(dbYolu);
 db.exec('PRAGMA foreign_keys = ON;');
 console.log('SQLite veritabanına bağlanıldı.');
