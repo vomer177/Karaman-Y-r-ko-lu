@@ -122,8 +122,8 @@
     function haritayiBaslat() {
         if (adminHarita || typeof L === 'undefined') return;
 
-        const baslangicLat = 41.0932;
-        const baslangicLng = 28.8020;
+        const baslangicLat = 41.072689;
+        const baslangicLng = 28.797758;
 
         adminHarita = L.map('adminHarita').setView([baslangicLat, baslangicLng], 13);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {

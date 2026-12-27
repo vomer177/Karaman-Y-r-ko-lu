@@ -120,20 +120,20 @@ if (!adminVarMi) {
     console.log('Varsayılan admin hesabı oluşturuldu (kullanıcı: admin).');
 }
 
-// Varsayılan atölye konumu yoksa Başakşehir merkez konumunu ekle
+// Varsayılan atölye konumu yoksa Başakşehir merkez dükkan konumunu ekle
 const konumSayisi = db.prepare('SELECT COUNT(*) AS sayi FROM konumlar').get();
 if (!konumSayisi || konumSayisi.sayi === 0) {
     db.prepare(`
         INSERT INTO konumlar (baslik, adres, enlem, boylam, telefon, calisma_saati, aciklama, ana_konum)
         VALUES (?, ?, ?, ?, ?, ?, ?, 1)
     `).run(
-        'Başakşehir Merkez Atölye',
-        'Başakşehir, İstanbul (Tüm İstanbul & Şehir Dışı)',
-        41.0932,
-        28.8020,
+        'Karaman Yörükoğlu - Başakşehir Atölye',
+        'İkitelli OSB Mahallesi, Bedrettin Dalan Bulvarı, Aykosan Sanayi Sitesi, Başakşehir, İstanbul',
+        41.07268910032046,
+        28.797758483480763,
         '0532 570 82 62',
         'Pazartesi - Cumartesi: 10:00 - 19:00',
-        'Çelik çatı, asma kat, merdiven ve özel ölçü demir doğrama atölyemiz.'
+        'Dükkan / Atölye Konumu — Çelik çatı, asma kat, merdiven ve özel ölçü demir doğrama atölyemiz.'
     );
     console.log('Varsayılan atölye konumu eklendi.');
 }
