@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Paneli - Karaman Yörükoğlu</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- navbar kısmı -->
+    <header class="navbar-container">
+        <div class="nav-ic">
+            <a href="index.html" class="logo">KARAMAN <span>YÖRÜKOĞLU</span></a>
+            <nav class="navbar">
+                <a href="index.html">Anasayfa</a>
+                <a href="urunler.html">Ürünler</a>
+                <a href="hakkimizda.html">Hakkımızda</a>
+                <a href="iletisim.html" class="nav-buton">İletişim</a>
+                <a href="kayit_giris.html" id="navAuthLink">Giriş Yap-Kayıt Ol</a>
+                <span class="nav-sosyal">
+                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="sosyal-ikon" data-sosyal="instagram" title="Instagram" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    </a>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="sosyal-ikon" data-sosyal="facebook" title="Facebook" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                    </a>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ADMİN GİRİŞ EKRANI (Yetkili giriş yapılmadıysa görünür) -->
+    <section class="bolum koyu-gri" id="adminGirisBolumu">
+        <div class="konteyner auth-konteyner">
+            <div class="bolum-baslik">
+                <h2>Yönetici Girişi</h2>
+                <div class="cizgi"></div>
+                <p>Konum eklemek, düzenlemek ve teklif taleplerini görmek için yönetici hesabınızla giriş yapın.</p>
+            </div>
+
+            <form id="adminGirisFormu" class="teklif-formu" novalidate>
+                <div class="form-satir">
+                    <label for="adminKullanici">Kullanıcı Adı</label>
+                    <input type="text" id="adminKullanici" name="kullanici" placeholder="admin" autocomplete="username">
+                </div>
+                <div class="form-satir">
+                    <label for="adminSifre">Şifre</label>
+                    <input type="password" id="adminSifre" name="sifre" placeholder="Şifrenizi giriniz" autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-yesil form-buton">Panele Giriş Yap</button>
+                <p id="adminGirisSonuc" class="form-sonuc"></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- ADMİN PANELİ İÇERİĞİ -->
+    <section class="bolum siyah gizli" id="adminPanelBolumu">
+        <div class="konteyner">
+            <div class="admin-ust-bar">
+                <div>
+                    <span class="etiket">YÖNETİM PANELİ</span>
+                    <h1>Karaman Yörükoğlu Admin</h1>
+                    <p id="adminHosgeldin" class="admin-alt-yazi">Konumlarınızı ve gelen teklifleri buradan yönetebilirsiniz.</p>
+                </div>
+                <div class="admin-ust-butonlar">
+                    <a href="urunler.html#galeri" class="btn-cerceve">Ürünleri Sitede Gör</a>
+                    <a href="iletisim.html#konumlar" class="btn-cerceve">Haritayı Sitede Gör</a>
+                    <button type="button" id="adminCikisBtn" class="btn-tehlike">Çıkış Yap</button>
+                </div>
+            </div>
+
+            <!-- ÖZET KARTLARI -->
+            <div class="ozellik-kartlari admin-ozet-grid">
+                <div class="ozellik-kutu">
+                    <span class="urun-no">KONUMLAR</span>
+                    <h3 class="admin-sayi" id="ozetKonum">0</h3>
+                    <p>İletişim haritasında gösterilen kayıtlı konum sayısı.</p>
+                </div>
+                <div class="ozellik-kutu">
+                    <span class="urun-no">ÜRÜN RESİMLERİ</span>
+                    <h3 class="admin-sayi" id="ozetResim">0</h3>
+                    <p>Ürünler sayfasındaki galeride yayınlanan toplam fotoğraf.</p>
+                </div>
+                <div class="ozellik-kutu">
+                    <span class="urun-no">TEKLİFLER</span>
+                    <h3 class="admin-sayi" id="ozetTeklif">0</h3>
+                    <p>İletişim formundan gelen toplam teklif talebi.</p>
+                </div>
+                <div class="ozellik-kutu">
+                    <span class="urun-no">KULLANICILAR</span>
+                    <h3 class="admin-sayi" id="ozetUye">0</h3>
+                    <p>Sistemde kayıtlı toplam yönetici ve üye hesabı.</p>
+                </div>
+            </div>
+
+            <!-- SEKMELER -->
+            <div class="admin-sekmeler">
+                <button type="button" class="sekme-btn aktif" data-sekme="konumlar">Konum Yönetimi</button>
+                <button type="button" class="sekme-btn" data-sekme="galeri">Ürün &amp; Galeri Resimleri</button>
+                <button type="button" class="sekme-btn" data-sekme="teklifler">Gelen Teklifler</button>
+                <button type="button" class="sekme-btn" data-sekme="kullanicilar">Kayıtlı Kullanıcılar</button>
+                <button type="button" class="sekme-btn" data-sekme="ayarlar">Site &amp; Hesap Ayarları</button>
+            </div>
+
+            <!-- SEKME 1: KONUM YÖNETİMİ -->
+            <div class="admin-sekme-icerik" id="sekme-konumlar">
+                <div class="admin-konum-grid">
+                    <!-- SOL: HARİTADAN KONUM SEÇME -->
+                    <div class="admin-kart">
+                        <h3>Haritadan Yer Seç</h3>
+                        <p class="admin-kart-aciklama">Harita üzerine tıklayarak veya pini sürükleyerek tam konumunuzu işaretleyebilirsiniz.</p>
+
+                        <div class="harita-arama-satir">
+                            <input type="text" id="haritaAramaGirdi" placeholder="Örn: Başakşehir İstanbul veya mahalle adı...">
+                            <button type="button" id="haritaAraBtn" class="btn-kucuk-turuncu">Ara</button>
+                            <button type="button" id="konumumuBulBtn" class="btn-kucuk-cerceve">Konumum</button>
+                        </div>
+                        <p id="haritaAramaBilgi" class="admin-ipucu"></p>
+
+                        <div id="adminHarita" class="harita-tuval admin-harita-tuval" aria-label="Konum seçme haritası"></div>
+                    </div>
+
+                    <!-- SAĞ: KONUM EKLEME / DÜZENLEME FORMU -->
+                    <div class="admin-kart">
+                        <h3 id="konumFormBaslik">Yeni Konum Ekle</h3>
+                        <p class="admin-kart-aciklama">Eklediğiniz konumlar anında İletişim sayfasındaki haritada yayınlanır.</p>
+
+                        <form id="konumFormu" novalidate>
+                            <input type="hidden" id="konumId">
+
+                            <div class="form-satir">
+                                <label for="konumBaslik">Konum / Atölye Adı *</label>
+                                <input type="text" id="konumBaslik" placeholder="Örn: Başakşehir Merkez Atölye">
+                            </div>
+
+                            <div class="form-satir">
+                                <label for="konumAdres">Açık Adres *</label>
+                                <input type="text" id="konumAdres" placeholder="Mahalle, cadde, ilçe, il">
+                            </div>
+
+                            <div class="form-iki-sutun">
+                                <div class="form-satir">
+                                    <label for="konumEnlem">Enlem (Lat) *</label>
+                                    <input type="number" step="any" id="konumEnlem" placeholder="41.093200">
+                                </div>
+                                <div class="form-satir">
+                                    <label for="konumBoylam">Boylam (Lng) *</label>
+                                    <input type="number" step="any" id="konumBoylam" placeholder="28.802000">
+                                </div>
+                            </div>
+
+                            <div class="form-iki-sutun">
+                                <div class="form-satir">
+                                    <label for="konumTelefon">Telefon</label>
+                                    <input type="text" id="konumTelefon" placeholder="0532 570 82 62">
+                                </div>
+                                <div class="form-satir">
+                                    <label for="konumSaat">Çalışma Saatleri</label>
+                                    <input type="text" id="konumSaat" placeholder="Pzt - Cmt: 10:00 - 19:00">
+                                </div>
+                            </div>
+
+                            <div class="form-satir">
+                                <label for="konumAciklama">Kısa Açıklama</label>
+                                <textarea id="konumAciklama" rows="2" placeholder="Örn: Üretim atölyemiz ve showroom alanı"></textarea>
+                            </div>
+
+                            <div class="form-satir checkbox-satir">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="konumAna">
+                                    <span>Ana konum olarak ayarla (İletişim bilgilerinde öne çıkar)</span>
+                                </label>
+                            </div>
+
+                            <div class="admin-form-butonlar">
+                                <button type="submit" id="konumKaydetBtn" class="btn-yesil form-buton">Konumu Kaydet</button>
+                                <button type="button" id="konumIptalBtn" class="btn-cerceve gizli">İptal</button>
+                            </div>
+                            <p id="konumFormSonuc" class="form-sonuc"></p>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- KAYITLI KONUMLAR LİSTESİ -->
+                <div class="admin-kart admin-liste-kart">
+                    <h3>Kayıtlı Konumlar</h3>
+                    <div id="adminKonumListesi" class="admin-kayit-listesi">
+                        <p class="konum-yukleniyor">Yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 2: ÜRÜN & GALERİ RESİMLERİ -->
+            <div class="admin-sekme-icerik gizli" id="sekme-galeri">
+                <div class="admin-konum-grid">
+                    <!-- SOL: MEVCUT ÜRÜN KARTINA RESİM EKLE -->
+                    <div class="admin-kart">
+                        <h3>Mevcut Ürün Kartına Resim Ekle</h3>
+                        <p class="admin-kart-aciklama">Bir ürün kartı seçip tek seferde bir veya birden fazla fotoğraf ekleyebilirsiniz. Sitede karta tıklanınca tüm fotoğraflar görünür.</p>
+
+                        <form id="mevcutResimFormu" novalidate>
+                            <div class="form-satir">
+                                <label for="galeriKartSec">Hangi Ürün Kartına Eklensin? *</label>
+                                <select id="galeriKartSec"></select>
+                            </div>
+                            <div class="form-satir">
+                                <label for="mevcutResimDosyalari">Fotoğrafları Seç (Birden fazla seçebilirsiniz) *</label>
+                                <input type="file" id="mevcutResimDosyalari" accept="image/*" multiple class="dosya-girdi">
+                            </div>
+                            <div id="mevcutOnizleme" class="onizleme-izgara"></div>
+                            <button type="submit" id="mevcutResimBtn" class="btn-yesil form-buton">Seçilen Resimleri Ekle</button>
+                            <p id="mevcutResimSonuc" class="form-sonuc"></p>
+                        </form>
+                    </div>
+
+                    <!-- SAĞ: YENİ ÜRÜN / ÇALIŞMA KARTI EKLE -->
+                    <div class="admin-kart">
+                        <h3>Yeni Ürün / Çalışma Kartı Oluştur</h3>
+                        <p class="admin-kart-aciklama">Ürünler sayfasındaki galeriye yeni bir başlık ve birden fazla fotoğraf ile yeni kart ekleyebilirsiniz.</p>
+
+                        <form id="yeniKartFormu" novalidate>
+                            <div class="form-satir">
+                                <label for="yeniKartBaslik">Çalışma / Ürün Başlığı *</label>
+                                <input type="text" id="yeniKartBaslik" placeholder="Örn: Sürgülü Bahçe Kapısı">
+                            </div>
+                            <div class="form-satir">
+                                <label for="yeniKartKategori">Kategori</label>
+                                <select id="yeniKartKategori">
+                                    <option value="Çelik Çatılar">Çelik Çatılar</option>
+                                    <option value="Asma Katlar">Asma Katlar</option>
+                                    <option value="Merdiven & Korkuluk">Merdiven &amp; Korkuluk</option>
+                                    <option value="Demir Kapılar">Demir Kapılar</option>
+                                    <option value="Çelik Pencereler">Çelik Pencereler</option>
+                                    <option value="Özel Ölçü Mobilyalar">Özel Ölçü Mobilyalar</option>
+                                </select>
+                            </div>
+                            <div class="form-satir">
+                                <label for="yeniKartAciklama">Kısa Açıklama</label>
+                                <textarea id="yeniKartAciklama" rows="2" placeholder="Örn: Başakşehir'de özel ölçü imalat ve montaj"></textarea>
+                            </div>
+                            <div class="form-satir">
+                                <label for="yeniKartDosyalari">Fotoğrafları Seç (Birden fazla seçebilirsiniz) *</label>
+                                <input type="file" id="yeniKartDosyalari" accept="image/*" multiple class="dosya-girdi">
+                            </div>
+                            <div id="yeniKartOnizleme" class="onizleme-izgara"></div>
+                            <button type="submit" id="yeniKartBtn" class="btn-yesil form-buton">Yeni Kartı Kaydet</button>
+                            <p id="yeniKartSonuc" class="form-sonuc"></p>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- KAYITLI ÜRÜN KARTLARI VE RESİMLERİ -->
+                <div class="admin-kart admin-liste-kart">
+                    <h3>Kayıtlı Ürün Kartları ve Fotoğrafları</h3>
+                    <p class="admin-kart-aciklama">Her kartın içindeki fotoğrafları görebilir, tek tek silebilir veya yeni fotoğraf ekleyebilirsiniz.</p>
+                    <div id="adminGaleriListesi" class="admin-kayit-listesi">
+                        <p class="konum-yukleniyor">Yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 3: GELEN TEKLİFLER -->
+            <div class="admin-sekme-icerik gizli" id="sekme-teklifler">
+                <div class="admin-kart">
+                    <h3>Gelen Fiyat Teklifi Talepleri</h3>
+                    <p class="admin-kart-aciklama">İletişim sayfasındaki formdan gönderilen müşteri talepleri aşağıda listelenir.</p>
+                    <div id="adminTeklifListesi" class="admin-kayit-listesi">
+                        <p class="konum-yukleniyor">Yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 4: KAYITLI KULLANICILAR -->
+            <div class="admin-sekme-icerik gizli" id="sekme-kullanicilar">
+                <!-- Seçilen kullanıcıyı düzenleme kartı -->
+                <div class="admin-kart gizli" id="kullaniciDuzenleKutu" style="margin-bottom: 24px;">
+                    <h3>Kullanıcı Bilgilerini Düzenle</h3>
+                    <p class="admin-kart-aciklama">Seçili kullanıcının ad soyad, kullanıcı adı, e-posta, yetki veya şifre bilgisini güncelleyebilirsiniz.</p>
+
+                    <form id="kullaniciDuzenleFormu" novalidate>
+                        <input type="hidden" id="duzenleKullaniciId">
+                        <div class="form-iki-sutun">
+                            <div class="form-satir">
+                                <label for="duzenleAdSoyad">Ad Soyad *</label>
+                                <input type="text" id="duzenleAdSoyad">
+                            </div>
+                            <div class="form-satir">
+                                <label for="duzenleKullaniciAdi">Kullanıcı Adı *</label>
+                                <input type="text" id="duzenleKullaniciAdi">
+                            </div>
+                        </div>
+                        <div class="form-iki-sutun">
+                            <div class="form-satir">
+                                <label for="duzenleEmail">E-posta</label>
+                                <input type="email" id="duzenleEmail" placeholder="ornek@eposta.com">
+                            </div>
+                            <div class="form-satir">
+                                <label for="duzenleRol">Yetki / Rol</label>
+                                <select id="duzenleRol">
+                                    <option value="uye">Üye</option>
+                                    <option value="admin">Yönetici (Admin)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-satir">
+                            <label for="duzenleYeniSifre">Yeni Şifre (Değiştirmek istemiyorsanız boş bırakın)</label>
+                            <input type="password" id="duzenleYeniSifre" placeholder="En az 6 karakter" autocomplete="new-password">
+                        </div>
+                        <div class="admin-form-butonlar">
+                            <button type="submit" class="btn-yesil form-buton">Kullanıcıyı Güncelle</button>
+                            <button type="button" id="kullaniciDuzenleIptal" class="btn-cerceve">İptal</button>
+                        </div>
+                        <p id="kullaniciDuzenleSonuc" class="form-sonuc"></p>
+                    </form>
+                </div>
+
+                <div class="admin-kart">
+                    <h3>Kayıtlı Kullanıcılar</h3>
+                    <p class="admin-kart-aciklama">Siteye kayıt olan tüm üyelerin ve yöneticilerin bilgileri aşağıda listelenir.</p>
+                    <div id="adminKullaniciListesi" class="admin-kayit-listesi">
+                        <p class="konum-yukleniyor">Yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 5: SİTE & HESAP AYARLARI (SOSYAL MEDYA + PROFİL + ŞİFRE) -->
+            <div class="admin-sekme-icerik gizli" id="sekme-ayarlar">
+                <div class="admin-kart" style="margin-bottom: 24px;">
+                    <h3>Sosyal Medya Adresleri (Instagram &amp; Facebook)</h3>
+                    <p class="admin-kart-aciklama">Buraya eklediğiniz adresler tüm sayfaların üst menüsünde (navbar) ve İletişim sayfasında otomatik olarak güncellenir. Kullanıcı adı (@ornek) veya tam link girebilirsiniz.</p>
+
+                    <form id="sosyalMedyaFormu" novalidate>
+                        <div class="form-iki-sutun">
+                            <div class="form-satir">
+                                <label for="sosyalInstagram">Instagram Adresi</label>
+                                <input type="text" id="sosyalInstagram" placeholder="https://www.instagram.com/hesabiniz">
+                            </div>
+                            <div class="form-satir">
+                                <label for="sosyalFacebook">Facebook Adresi</label>
+                                <input type="text" id="sosyalFacebook" placeholder="https://www.facebook.com/sayfaniz">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-yesil form-buton">Sosyal Medya Adreslerini Kaydet</button>
+                        <p id="sosyalMedyaSonuc" class="form-sonuc"></p>
+                    </form>
+                </div>
+
+                <div class="admin-konum-grid">
+                    <div class="admin-kart">
+                        <h3>Yönetici Profil Bilgileri</h3>
+                        <p class="admin-kart-aciklama">Kendi ad soyad, kullanıcı adı ve e-posta adresinizi buradan güncelleyebilirsiniz.</p>
+
+                        <form id="adminProfilFormu" novalidate>
+                            <div class="form-satir">
+                                <label for="adminProfilAdSoyad">Ad Soyad *</label>
+                                <input type="text" id="adminProfilAdSoyad" autocomplete="name">
+                            </div>
+                            <div class="form-satir">
+                                <label for="adminProfilKullanici">Kullanıcı Adı *</label>
+                                <input type="text" id="adminProfilKullanici" autocomplete="username">
+                            </div>
+                            <div class="form-satir">
+                                <label for="adminProfilEmail">E-posta</label>
+                                <input type="email" id="adminProfilEmail" autocomplete="email" placeholder="ornek@eposta.com">
+                            </div>
+                            <button type="submit" class="btn-yesil form-buton">Profil Bilgilerini Kaydet</button>
+                            <p id="adminProfilSonuc" class="form-sonuc"></p>
+                        </form>
+                    </div>
+
+                    <div class="admin-kart">
+                        <h3>Yönetici Şifresini Güncelle</h3>
+                        <p class="admin-kart-aciklama">Güvenliğiniz için mevcut şifrenizi doğrulayarak yeni şifre belirleyebilirsiniz.</p>
+
+                        <form id="sifreFormu" novalidate>
+                            <div class="form-satir">
+                                <label for="mevcutSifre">Mevcut Şifre *</label>
+                                <input type="password" id="mevcutSifre" autocomplete="current-password">
+                            </div>
+                            <div class="form-satir">
+                                <label for="yeniSifre">Yeni Şifre (en az 6 karakter) *</label>
+                                <input type="password" id="yeniSifre" autocomplete="new-password">
+                            </div>
+                            <div class="form-satir">
+                                <label for="yeniSifreTekrar">Yeni Şifre (Tekrar) *</label>
+                                <input type="password" id="yeniSifreTekrar" autocomplete="new-password">
+                            </div>
+                            <button type="submit" class="btn-yesil form-buton">Şifreyi Güncelle</button>
+                            <p id="sifreSonuc" class="form-sonuc"></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="konteyner footer-ic">
+            <div class="footer-sutun">
+                <a href="index.html" class="logo">KARAMAN <span>YÖRÜKOĞLU</span></a>
+                <p>İstanbul Başakşehir'de çelik çatı, asma kat, merdiven ve özel ölçü demir doğrama çözümleri.</p>
+            </div>
+            <div class="footer-sutun">
+                <h4>Hızlı Bağlantılar</h4>
+                <div class="footer-linkler">
+                    <a href="index.html">Anasayfa</a>
+                    <a href="urunler.html">Ürünler &amp; Galeri</a>
+                    <a href="hakkimizda.html">Hakkımızda</a>
+                    <a href="iletisim.html">İletişim &amp; Konum</a>
+                    <a href="admin.html">Admin Paneli</a>
+                </div>
+            </div>
+            <div class="footer-sutun">
+                <h4>İletişim</h4>
+                <p>Başakşehir, İstanbul</p>
+                <p>Tel: <a href="tel:05325708262" data-tel-link data-tel-metin>0532 570 82 62</a></p>
+                <p data-footer-saat>Pzt - Cmt: 10:00 - 19:00</p>
+            </div>
+        </div>
+        <div class="footer-alt">
+            <p>&copy; 2026 Karaman Yörükoğlu Demir Çelik Doğrama. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="js/nav-durum.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
