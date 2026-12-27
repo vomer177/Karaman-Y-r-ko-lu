@@ -82,11 +82,17 @@
     const mevcutResimSonuc = document.getElementById('mevcutResimSonuc');
 
     const yeniKartFormu = document.getElementById('yeniKartFormu');
+    const yeniKartBaslikUst = document.getElementById('yeniKartBaslikUst');
+    const duzenleKartIdEl = document.getElementById('duzenleKartId');
+    const yeniKartDosyaLabel = document.getElementById('yeniKartDosyaLabel');
     const yeniKartDosyalari = document.getElementById('yeniKartDosyalari');
     const yeniKartOnizleme = document.getElementById('yeniKartOnizleme');
     const yeniKartBtn = document.getElementById('yeniKartBtn');
+    const yeniKartIptalBtn = document.getElementById('yeniKartIptalBtn');
     const yeniKartSonuc = document.getElementById('yeniKartSonuc');
     const adminGaleriListesi = document.getElementById('adminGaleriListesi');
+
+    let mevcutGaleriKartlari = [];
 
     let adminHarita = null;
     let secimMarker = null;
@@ -453,15 +459,17 @@
 
             if (yeniKartKategoriEl) {
                 const oncekiSecim = yeniKartKategoriEl.value;
+                const secenekler = ['<option value="">Kategorisiz (Kategori Yok)</option>'];
                 if (Array.isArray(mevcutKategoriler) && mevcutKategoriler.length > 0) {
-                    yeniKartKategoriEl.innerHTML = mevcutKategoriler.map(k =>
-                        `<option value="${htmlTemizle(k.ad)}">${htmlTemizle(k.ad)}</option>`
-                    ).join('');
-                    if (oncekiSecim && mevcutKategoriler.some(k => k.ad === oncekiSecim)) {
-                        yeniKartKategoriEl.value = oncekiSecim;
-                    }
-                } else {
-                    yeniKartKategoriEl.innerHTML = '<option value="">Önce kategori ekleyiniz</option>';
+                    mevcutKategoriler.forEach(k => {
+                        secenekler.push(`<option value="${htmlTemizle(k.ad)}">${htmlTemizle(k.ad)}</option>`);
+                    });
+                }
+                yeniKartKategoriEl.innerHTML = secenekler.join('');
+                if (oncekiSecim && mevcutKategoriler.some(k => k.ad === oncekiSecim)) {
+                    yeniKartKategoriEl.value = oncekiSecim;
+                } else if (mevcutKategoriler.length > 0 && !duzenleKartIdEl.value) {
+                    yeniKartKategoriEl.value = mevcutKategoriler[0].ad;
                 }
             }
 
@@ -607,11 +615,31 @@
         yeniKartDosyalari.addEventListener('change', () => onizlemeGoster(yeniKartDosyalari, yeniKartOnizleme));
     }
 
+    function galeriKartFormuSifirla() {
+        if (!yeniKartFormu) return;
+        duzenleKartIdEl.value = '';
+        yeniKartFormu.reset();
+        yeniKartOnizleme.innerHTML = '';
+        yeniKartBaslikUst.textContent = 'Yeni Ürün / Çalışma Kartı Oluştur';
+        yeniKartDosyaLabel.textContent = 'Fotoğrafları Seç (Birden fazla seçebilirsiniz) *';
+        yeniKartBtn.textContent = 'Yeni Kartı Kaydet';
+        yeniKartIptalBtn.classList.add('gizli');
+        yeniKartSonuc.textContent = '';
+        if (yeniKartKategoriEl && mevcutKategoriler.length > 0) {
+            yeniKartKategoriEl.value = mevcutKategoriler[0].ad;
+        }
+    }
+
+    if (yeniKartIptalBtn) {
+        yeniKartIptalBtn.addEventListener('click', galeriKartFormuSifirla);
+    }
+
     async function galeriyiYukle() {
         if (!adminGaleriListesi || !galeriKartSec) return;
         try {
             const cevap = await fetch('/api/galeri');
             const kartlar = await cevap.json();
+            mevcutGaleriKartlari = Array.isArray(kartlar) ? kartlar : [];
 
             const oncekiSecim = galeriKartSec.value;
             if (Array.isArray(kartlar) && kartlar.length > 0) {
@@ -653,6 +681,7 @@
                                 ${k.aciklama ? `<p class="admin-galeri-aciklama">${htmlTemizle(k.aciklama)}</p>` : ''}
                             </div>
                             <div class="admin-kayit-aksiyon">
+                                <button type="button" class="btn-kucuk-cerceve kart-duzenle-btn" data-kart-id="${k.id}">Düzenle</button>
                                 <button type="button" class="btn-kucuk-turuncu kart-sec-btn" data-kart-id="${k.id}">+ Resim Ekle</button>
                                 <button type="button" class="btn-kucuk-sil kart-sil-btn" data-kart-id="${k.id}">Kartı Sil</button>
                             </div>
@@ -663,6 +692,28 @@
                     </div>
                 `;
             }).join('');
+
+            adminGaleriListesi.querySelectorAll('.kart-duzenle-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const k = mevcutGaleriKartlari.find(x => x.id === Number(btn.dataset.kartId));
+                    if (!k) return;
+                    duzenleKartIdEl.value = k.id;
+                    document.getElementById('yeniKartBaslik').value = k.baslik || '';
+                    document.getElementById('yeniKartAciklama').value = k.aciklama || '';
+                    if (yeniKartKategoriEl) {
+                        yeniKartKategoriEl.value = k.kategori || '';
+                    }
+                    yeniKartDosyalari.value = '';
+                    yeniKartOnizleme.innerHTML = '';
+                    yeniKartBaslikUst.textContent = 'Ürün Kartını Düzenle';
+                    yeniKartDosyaLabel.textContent = 'Ek Fotoğraf Ekle (İsteğe bağlı)';
+                    yeniKartBtn.textContent = 'Değişiklikleri Kaydet';
+                    yeniKartIptalBtn.classList.remove('gizli');
+                    yeniKartSonuc.textContent = '';
+                    yeniKartFormu.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    document.getElementById('yeniKartBaslik').focus();
+                });
+            });
 
             adminGaleriListesi.querySelectorAll('.kart-sec-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -688,8 +739,10 @@
             adminGaleriListesi.querySelectorAll('.kart-sil-btn').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     if (!confirm('Bu ürün kartını ve içindeki tüm fotoğrafları silmek istediğinize emin misiniz?')) return;
-                    const cevap = await fetch(`/api/admin/galeri/${btn.dataset.kartId}`, { method: 'DELETE' });
+                    const silId = Number(btn.dataset.kartId);
+                    const cevap = await fetch(`/api/admin/galeri/${silId}`, { method: 'DELETE' });
                     if (cevap.ok) {
+                        if (Number(duzenleKartIdEl.value) === silId) galeriKartFormuSifirla();
                         await Promise.all([galeriyiYukle(), ozetiYukle()]);
                     } else {
                         const veri = await cevap.json();
@@ -751,6 +804,8 @@
             e.preventDefault();
             yeniKartSonuc.textContent = '';
 
+            const kartId = duzenleKartIdEl.value;
+            const duzenlemeMi = Boolean(kartId);
             const baslik = document.getElementById('yeniKartBaslik').value.trim();
             const kategori = document.getElementById('yeniKartKategori').value;
             const aciklama = document.getElementById('yeniKartAciklama').value.trim();
@@ -764,31 +819,32 @@
                 yeniKartBtn.disabled = true;
                 yeniKartBtn.textContent = 'Kaydediliyor...';
                 const resimler = await dosyalariHazirla(yeniKartDosyalari.files);
-                if (resimler.length === 0) {
+                if (!duzenlemeMi && resimler.length === 0) {
                     sonucYaz(yeniKartSonuc, 'Lütfen en az 1 fotoğraf seçiniz.', false);
                     return;
                 }
 
-                const cevap = await fetch('/api/admin/galeri', {
-                    method: 'POST',
+                const url = duzenlemeMi ? `/api/admin/galeri/${kartId}` : '/api/admin/galeri';
+                const method = duzenlemeMi ? 'PUT' : 'POST';
+                const cevap = await fetch(url, {
+                    method,
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ baslik, kategori, aciklama, resimler })
                 });
                 const veri = await cevap.json();
 
                 if (cevap.ok) {
-                    yeniKartFormu.reset();
-                    yeniKartOnizleme.innerHTML = '';
+                    galeriKartFormuSifirla();
                     sonucYaz(yeniKartSonuc, veri.mesaj, true);
                     await Promise.all([galeriyiYukle(), ozetiYukle()]);
                 } else {
-                    sonucYaz(yeniKartSonuc, veri.hata || 'Kart kaydedilemedi.', false);
+                    sonucYaz(yeniKartSonuc, veri.hata || 'İşlem başarısız.', false);
                 }
             } catch (hata) {
                 sonucYaz(yeniKartSonuc, hata.message || 'Kayıt sırasında hata oluştu.', false);
             } finally {
                 yeniKartBtn.disabled = false;
-                yeniKartBtn.textContent = 'Yeni Kartı Kaydet';
+                yeniKartBtn.textContent = duzenleKartIdEl.value ? 'Değişiklikleri Kaydet' : 'Yeni Kartı Kaydet';
             }
         });
     }

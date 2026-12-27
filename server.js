@@ -694,6 +694,54 @@ app.post('/api/admin/galeri', adminKontrol, (req, res) => {
     }
 });
 
+app.put('/api/admin/galeri/:id', adminKontrol, (req, res) => {
+    const kartId = Number(req.params.id);
+    if (!Number.isInteger(kartId) || kartId <= 0) {
+        return res.status(400).json({ hata: 'Geçersiz kart ID.' });
+    }
+
+    const mevcut = db.prepare('SELECT id FROM galeri_kartlari WHERE id = ?').get(kartId);
+    if (!mevcut) {
+        return res.status(404).json({ hata: 'Ürün kartı bulunamadı.' });
+    }
+
+    const { baslik, kategori, aciklama, resimler } = req.body || {};
+    if (!baslik || baslik.trim().length < 2) {
+        return res.status(400).json({ hata: 'Ürün / çalışma başlığı en az 2 karakter olmalıdır.' });
+    }
+
+    const ekResimler = Array.isArray(resimler) ? resimler : [];
+    if (ekResimler.length > 20) {
+        return res.status(400).json({ hata: 'Tek seferde en fazla 20 resim yüklenebilir.' });
+    }
+
+    const kaydedilenYollar = [];
+    try {
+        for (const r of ekResimler) {
+            kaydedilenYollar.push(resimDiskeKaydet(r.veriUrl));
+        }
+
+        db.prepare('UPDATE galeri_kartlari SET baslik = ?, kategori = ?, aciklama = ? WHERE id = ?')
+            .run(baslik.trim(), (kategori || '').trim() || null, (aciklama || '').trim() || null, kartId);
+
+        if (kaydedilenYollar.length > 0) {
+            const maxSira = db.prepare('SELECT COALESCE(MAX(sira), 0) AS sira FROM galeri_resimler WHERE kart_id = ?').get(kartId).sira;
+            const resimEkle = db.prepare('INSERT INTO galeri_resimler (kart_id, resim_yolu, sira) VALUES (?, ?, ?)');
+            kaydedilenYollar.forEach((yol, i) => {
+                resimEkle.run(kartId, yol, maxSira + i + 1);
+            });
+        }
+
+        const mesaj = kaydedilenYollar.length > 0
+            ? `Ürün kartı güncellendi ve ${kaydedilenYollar.length} yeni fotoğraf eklendi.`
+            : 'Ürün kartı bilgileri güncellendi.';
+        res.json({ mesaj });
+    } catch (hata) {
+        kaydedilenYollar.forEach(yuklenenDosyayiSil);
+        res.status(400).json({ hata: hata.message || 'Ürün kartı güncellenemedi.' });
+    }
+});
+
 app.post('/api/admin/galeri/:id/resimler', adminKontrol, (req, res) => {
     const kartId = Number(req.params.id);
     if (!Number.isInteger(kartId) || kartId <= 0) {

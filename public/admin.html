@@ -20,10 +20,10 @@
                 <a href="iletisim.html" class="nav-buton">İletişim</a>
                 <a href="kayit_giris.html" id="navAuthLink">Giriş Yap-Kayıt Ol</a>
                 <span class="nav-sosyal">
-                    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="sosyal-ikon" data-sosyal="instagram" title="Instagram" aria-label="Instagram">
+                    <a href="https://www.instagram.com/yalnzkurt70/?hl=tr" target="_blank" rel="noopener noreferrer" class="sosyal-ikon" data-sosyal="instagram" title="Instagram" aria-label="Instagram">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                     </a>
-                    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="sosyal-ikon" data-sosyal="facebook" title="Facebook" aria-label="Facebook">
+                    <a href="https://www.facebook.com/suleyman.vural.435413" target="_blank" rel="noopener noreferrer" class="sosyal-ikon" data-sosyal="facebook" title="Facebook" aria-label="Facebook">
                         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
                     </a>
                 </span>
@@ -248,14 +248,15 @@
                         </form>
                     </div>
 
-                    <!-- SAĞ: YENİ ÜRÜN / ÇALIŞMA KARTI EKLE -->
+                    <!-- SAĞ: YENİ ÜRÜN / ÇALIŞMA KARTI EKLE VEYA DÜZENLE -->
                     <div class="admin-kart">
-                        <h3>Yeni Ürün / Çalışma Kartı Oluştur</h3>
-                        <p class="admin-kart-aciklama">Ürünler sayfasındaki galeriye yeni bir başlık ve birden fazla fotoğraf ile yeni kart ekleyebilirsiniz.</p>
+                        <h3 id="yeniKartBaslikUst">Yeni Ürün / Çalışma Kartı Oluştur</h3>
+                        <p class="admin-kart-aciklama">Yeni ürün kartı oluşturabilir veya aşağıdaki listeden <strong>Düzenle</strong>'ye basarak mevcut bir kartın başlığını, kategorisini ve tanımını güncelleyebilirsiniz.</p>
 
                         <form id="yeniKartFormu" novalidate>
+                            <input type="hidden" id="duzenleKartId">
                             <div class="form-satir">
-                                <label for="yeniKartBaslik">Çalışma / Ürün Başlığı *</label>
+                                <label for="yeniKartBaslik">Çalışma / Ürün Başlığı (Konu) *</label>
                                 <input type="text" id="yeniKartBaslik" placeholder="Örn: Sürgülü Bahçe Kapısı">
                             </div>
                             <div class="form-satir">
@@ -263,15 +264,18 @@
                                 <select id="yeniKartKategori"></select>
                             </div>
                             <div class="form-satir">
-                                <label for="yeniKartAciklama">Kısa Açıklama</label>
-                                <textarea id="yeniKartAciklama" rows="2" placeholder="Örn: Başakşehir'de özel ölçü imalat ve montaj"></textarea>
+                                <label for="yeniKartAciklama">Tanım / Açıklama</label>
+                                <textarea id="yeniKartAciklama" rows="3" placeholder="Ürün veya çalışmanın özelliklerini ve açıklamasını yazın..."></textarea>
                             </div>
                             <div class="form-satir">
-                                <label for="yeniKartDosyalari">Fotoğrafları Seç (Birden fazla seçebilirsiniz) *</label>
+                                <label for="yeniKartDosyalari" id="yeniKartDosyaLabel">Fotoğrafları Seç (Birden fazla seçebilirsiniz) *</label>
                                 <input type="file" id="yeniKartDosyalari" accept="image/*" multiple class="dosya-girdi">
                             </div>
                             <div id="yeniKartOnizleme" class="onizleme-izgara"></div>
-                            <button type="submit" id="yeniKartBtn" class="btn-yesil form-buton">Yeni Kartı Kaydet</button>
+                            <div class="admin-form-butonlar">
+                                <button type="submit" id="yeniKartBtn" class="btn-yesil form-buton">Yeni Kartı Kaydet</button>
+                                <button type="button" id="yeniKartIptalBtn" class="btn-cerceve gizli">İptal</button>
+                            </div>
                             <p id="yeniKartSonuc" class="form-sonuc"></p>
                         </form>
                     </div>

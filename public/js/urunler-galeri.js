@@ -170,7 +170,9 @@
                         ${rozet}
                     </div>
                     <div class="foto-alt-alan">
+                        ${k.kategori ? `<span class="foto-kategori-etiket">${htmlTemizle(k.kategori)}</span>` : ''}
                         <p>${htmlTemizle(k.baslik)}</p>
+                        ${k.aciklama ? `<span class="foto-tanim">${htmlTemizle(k.aciklama)}</span>` : ''}
                         ${altIpucu}
                     </div>
                 </div>

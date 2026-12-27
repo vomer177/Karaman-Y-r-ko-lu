@@ -178,8 +178,12 @@ if (!kategoriSayisi || kategoriSayisi.sayi === 0) {
     console.log('Varsayılan ürün kategorileri eklendi.');
 }
 
-// Varsayılan sosyal medya linkleri yoksa ekle (Admin panelinden değiştirilebilir)
-db.prepare("INSERT OR IGNORE INTO site_ayarlari (anahtar, deger) VALUES ('instagram', 'https://www.instagram.com/')").run();
-db.prepare("INSERT OR IGNORE INTO site_ayarlari (anahtar, deger) VALUES ('facebook', 'https://www.facebook.com/')").run();
+// Varsayılan sosyal medya linkleri (Admin panelinden değiştirilebilir)
+const VARSAYILAN_IG = 'https://www.instagram.com/yalnzkurt70/?hl=tr';
+const VARSAYILAN_FB = 'https://www.facebook.com/suleyman.vural.435413';
+db.prepare("INSERT OR IGNORE INTO site_ayarlari (anahtar, deger) VALUES ('instagram', ?)").run(VARSAYILAN_IG);
+db.prepare("INSERT OR IGNORE INTO site_ayarlari (anahtar, deger) VALUES ('facebook', ?)").run(VARSAYILAN_FB);
+db.prepare("UPDATE site_ayarlari SET deger = ? WHERE anahtar = 'instagram' AND (deger = '' OR deger = 'https://www.instagram.com/')").run(VARSAYILAN_IG);
+db.prepare("UPDATE site_ayarlari SET deger = ? WHERE anahtar = 'facebook' AND (deger = '' OR deger = 'https://www.facebook.com/')").run(VARSAYILAN_FB);
 
 module.exports = { db, sifreHashle, sifreDogrula };

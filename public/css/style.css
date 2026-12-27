@@ -588,9 +588,26 @@ body {
 
 .foto-alt-ipucu {
     display: block;
-    margin-top: 4px;
+    margin-top: 6px;
     font-size: 12px;
     color: #9ca3af;
+}
+
+.foto-kategori-etiket {
+    display: inline-block;
+    margin-bottom: 5px;
+    color: #f59e0b;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.foto-tanim {
+    display: block;
+    margin-top: 5px;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.45;
 }
 
 /* GALERİ ÇOKLU FOTOĞRAF PENCERESİ (LIGHTBOX) */
